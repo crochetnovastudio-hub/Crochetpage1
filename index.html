@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>crochetnovastudio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Premium Serif) + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            linen: '#F3EFEA',
+            espresso: '#2C2420',
+            clay: '#A67C65',
+            obsidian: '#0F0D0C',
+            charcoal: '#181513',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base smooth scrolling & adaptive light/dark theme */
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF8F5;
+      color: #2C2420;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    html.dark body {
+      background-color: #0F0D0C;
+      color: #F4EFEA;
+    }
+
+    /* Hide scrollbar for clean horizontal lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Warm Premium Shimmer Skeleton Loading Animation */
+    .shimmer-bg {
+      background: #ECE6DF;
+      background-image: linear-gradient(
+        90deg,
+        #ECE6DF 0px,
+        #F7F3EE 60px,
+        #ECE6DF 120px
+      );
+      background-size: 600px;
+      animation: shimmer 1.5s infinite linear;
+    }
+    html.dark .shimmer-bg {
+      background: #231E1B;
+      background-image: linear-gradient(
+        90deg,
+        #231E1B 0px,
+        #302925 60px,
+        #231E1B 120px
+      );
+    }
+    @keyframes shimmer {
+      0% { background-position: -300px; }
+      100% { background-position: 300px; }
+    }
+
+    /* Smooth Lazy Image Transition */
+    .lazy-img {
+      opacity: 0;
+      transform: scale(1.035);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .lazy-img.loaded {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Tactile Touch Effect */
+    .touch-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      will-change: transform;
+    }
+    .touch-card:active {
+      transform: scale(0.96);
+    }
+
+    /* Instagram Reel Gradient Icon Badge */
+    .insta-badge {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 2px 10px rgba(220, 39, 67, 0.3);
+    }
+
+    /* Full Page Product Modal Slide-Up Animation */
+    #productModal {
+      transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    #productModal.modal-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(24px);
+    }
+    #productModal.modal-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Event Carousel Smooth Slide */
+    .event-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased overflow-x-hidden bg-[#FAF8F5] dark:bg-[#0F0D0C] text-[#2C2420] dark:text-[#F4EFEA]">
+
+  <!-- =================================================================
+       STICKY HEADER: crochetnovastudio + SEARCH BAR + DARK/LIGHT SWITCH
+       ================================================================= -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/85 dark:bg-[#0F0D0C]/85 backdrop-blur-xl border-b border-[#E7E0D6] dark:border-[#2A2420] transition-colors">
+    <div class="max-w-3xl mx-auto px-3.5 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2.5">
+        <!-- Brand Name -->
+        <span class="font-serif font-semibold tracking-tight text-lg sm:text-xl text-[#2C2420] dark:text-[#FAF8F5] shrink-0">
+          crochetnovastudio
+        </span>
+
+        <!-- Clean Search Bar -->
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9B8C80] dark:text-[#8C7B6E] text-xs"></i>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search handmade pieces..."
+            autocomplete="off"
+            class="w-full bg-[#F1ECE5] dark:bg-[#1B1714] hover:bg-[#EAE3DA] dark:hover:bg-[#241F1B] focus:bg-white dark:focus:bg-[#1B1714] text-sm text-[#2C2420] dark:text-[#FAF8F5] placeholder-[#9B8C80] dark:placeholder-[#7A6B60] pl-9 pr-8 py-2 rounded-full border border-transparent focus:border-[#D6C9BC] dark:focus:border-[#4A3F38] focus:outline-none focus:ring-4 focus:ring-[#A67C65]/15 transition-all"
+          />
+          <button
+            id="clearSearchBtn"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#D6C9BC] dark:bg-[#3A312B] text-[#2C2420] dark:text-[#FAF8F5] flex items-center justify-center text-[10px]"
+            aria-label="Clear search"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Dark / White Theme Switch in Corner -->
+        <button
+          id="themeToggleBtn"
+          class="w-9 h-9 shrink-0 rounded-full bg-[#F1ECE5] dark:bg-[#1B1714] border border-[#E7E0D6] dark:border-[#2E2824] text-[#2C2420] dark:text-[#F4EFEA] flex items-center justify-center shadow-sm hover:scale-105 active:scale-90 transition-all"
+          aria-label="Toggle dark and light mode"
+          title="Switch theme"
+        >
+          <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Category Buttons Row (Fixed 'All' + Dynamic Supabase Categories) -->
+      <nav id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Populated dynamically from Supabase -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       MAIN CONTENT CONTAINER
+       ================================================================= -->
+  <main class="max-w-3xl mx-auto px-3 pt-4 pb-16 space-y-5">
+
+    <!-- ===============================================================
+         EVENTS SECTION
+         =============================================================== -->
+    <section id="eventsSection" class="space-y-2.5">
+      <div class="relative overflow-hidden rounded-2xl shadow-sm border border-[#E7E0D6] dark:border-[#2A2420] bg-white dark:bg-[#181513] transition-colors">
+        <div id="eventTrack" class="event-track">
+          <div class="w-full shrink-0 min-h-[112px] sm:min-h-[136px] shimmer-bg"></div>
+        </div>
+      </div>
+      <!-- Mini Dots Indicator -->
+      <div id="eventDots" class="flex items-center justify-center gap-1.5"></div>
+    </section>
+
+    <!-- ===============================================================
+         PRODUCTS SECTION (3x3 Responsive Grid)
+         =============================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 id="gridHeading" class="font-serif text-base sm:text-lg font-semibold tracking-tight text-[#2C2420] dark:text-[#FAF8F5]">
+          Latest Creations
+        </h2>
+        <span id="productCount" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F1ECE5] dark:bg-[#1B1714] text-[#8C7B6E] dark:text-[#B0A195]">Loading...</span>
+      </div>
+
+      <!-- Strict 3-Column Grid -->
+      <div id="productGrid" class="grid grid-cols-3 gap-2 sm:gap-3.5">
+        <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#181513] border border-[#EAE3DA] dark:border-[#2A2420]">
+          <div class="aspect-square shimmer-bg"></div>
+          <div class="p-2 space-y-1.5">
+            <div class="h-3 w-3/4 rounded shimmer-bg"></div>
+            <div class="h-3.5 w-1/2 rounded shimmer-bg"></div>
+          </div>
+        </div>
+        <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#181513] border border-[#EAE3DA] dark:border-[#2A2420]">
+          <div class="aspect-square shimmer-bg"></div>
+          <div class="p-2 space-y-1.5">
+            <div class="h-3 w-3/4 rounded shimmer-bg"></div>
+            <div class="h-3.5 w-1/2 rounded shimmer-bg"></div>
+          </div>
+        </div>
+        <div class="rounded-2xl overflow-hidden bg-white dark:bg-[#181513] border border-[#EAE3DA] dark:border-[#2A2420]">
+          <div class="aspect-square shimmer-bg"></div>
+          <div class="p-2 space-y-1.5">
+            <div class="h-3 w-3/4 rounded shimmer-bg"></div>
+            <div class="h-3.5 w-1/2 rounded shimmer-bg"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty / Error State -->
+      <div id="emptyState" class="hidden py-16 text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#F1ECE5] dark:bg-[#1B1714] text-[#9B8C80] flex items-center justify-center text-lg">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <p id="emptyTitle" class="font-serif text-base font-semibold text-[#2C2420] dark:text-[#FAF8F5]">No products found</p>
+        <p id="emptySubtitle" class="text-xs text-[#8C7B6E] dark:text-[#9B8C80]">Try a different keyword or switch category.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       FULL-PAGE PRODUCT VIEWER MODAL
+       ================================================================= -->
+  <div id="productModal" class="modal-hidden fixed inset-0 z-50 bg-[#FAF8F5] dark:bg-[#0F0D0C] flex flex-col overflow-hidden transition-colors">
+    <!-- Top Floating Bar -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-[#E7E0D6] dark:border-[#2A2420] bg-[#FAF8F5]/90 dark:bg-[#0F0D0C]/90 backdrop-blur-xl shrink-0 z-10">
+      <button
+        id="closeModalBtn"
+        class="w-9 h-9 rounded-full bg-[#F1ECE5] dark:bg-[#1B1714] hover:bg-[#E7E0D6] dark:hover:bg-[#2A2420] text-[#2C2420] dark:text-[#FAF8F5] flex items-center justify-center transition-transform active:scale-90"
+        aria-label="Back"
+      >
+        <i class="fa-solid fa-arrow-left text-sm"></i>
+      </button>
+
+      <span class="text-[11px] font-semibold tracking-widest text-[#8C7B6E] dark:text-[#B0A195] uppercase truncate max-w-[55%]" id="modalCategoryLabel">
+        Category
+      </span>
+
+      <!-- Share Button -->
+      <button
+        id="shareProductBtn"
+        class="w-9 h-9 rounded-full bg-[#2C2420] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#0F0D0C] flex items-center justify-center shadow-sm transition-transform active:scale-90"
+        aria-label="Share Product"
+      >
+        <i id="shareBtnIcon" class="fa-solid fa-share-nodes text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Scrollable Modal Body -->
+    <div id="modalScrollBody" class="flex-1 overflow-y-auto no-scrollbar pb-10">
+      <!-- Auto-Sized Main Image + Extra JSONB Images Gallery -->
+      <div class="relative bg-[#F1ECE5] dark:bg-[#181513]">
+        <div id="modalMediaGallery" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"></div>
+        <div id="modalGalleryDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full"></div>
+        <span id="modalBadge" class="hidden absolute top-3 left-3 px-3 py-1 rounded-full bg-[#2C2420]/90 dark:bg-[#FAF8F5]/90 text-[#FAF8F5] dark:text-[#0F0D0C] text-[10px] font-semibold uppercase tracking-wider shadow"></span>
+      </div>
+
+      <!-- Product Core Info -->
+      <div class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+        <div class="space-y-1.5">
+          <div class="flex items-start justify-between gap-3">
+            <h1 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-[#2C2420] dark:text-[#FAF8F5] leading-tight"></h1>
+            <span id="modalPrice" class="font-serif text-2xl sm:text-3xl font-semibold text-[#A67C65] dark:text-[#D4A98E] shrink-0"></span>
+          </div>
+          <div class="flex items-center gap-2 pt-0.5">
+            <a
+              id="modalInstaLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full insta-badge text-white active:scale-95 transition-transform"
+            >
+              <i class="fa-brands fa-instagram"></i> Watch Reel
+            </a>
+          </div>
+        </div>
+
+        <!-- Description from JSONB -->
+        <div id="modalDescriptionWrap" class="hidden bg-white dark:bg-[#181513] rounded-2xl p-4 border border-[#E7E0D6] dark:border-[#2A2420] shadow-sm">
+          <h3 class="text-[11px] font-semibold uppercase tracking-widest text-[#9B8C80] mb-1.5">Description</h3>
+          <p id="modalDescription" class="text-sm text-[#4A3F38] dark:text-[#D6CCC3] leading-relaxed"></p>
+        </div>
+
+        <!-- Details Array from JSONB -->
+        <div id="modalDetailsWrap" class="hidden space-y-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-widest text-[#9B8C80]">Highlights & Details</h3>
+          <ul id="modalDetailsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+        </div>
+
+        <!-- Video Loader Section -->
+        <div id="modalVideosWrap" class="hidden space-y-3">
+          <h3 class="text-[11px] font-semibold uppercase tracking-widest text-[#9B8C80]">Product Videos</h3>
+          <div id="modalVideosList" class="space-y-3"></div>
+        </div>
+
+        <!-- Advanced HTML & Complex JSONB Module Loader -->
+        <div id="modalHtmlModulesWrap" class="hidden space-y-3">
+          <h3 class="text-[11px] font-semibold uppercase tracking-widest text-[#9B8C80]">More Details</h3>
+          <div id="modalHtmlModulesList" class="space-y-3"></div>
+        </div>
+
+        <!-- Similar Category Products -->
+        <div id="similarProductsWrap" class="pt-4 border-t border-[#E7E0D6] dark:border-[#2A2420] space-y-3">
+          <h3 class="font-serif text-base font-semibold text-[#2C2420] dark:text-[#FAF8F5]">Similar Creations</h3>
+          <div id="similarProductsGrid" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 z-[60] bg-[#2C2420] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#0F0D0C] text-xs font-medium px-4 py-2.5 rounded-full shadow-xl pointer-events-none flex items-center gap-2"
+  >
+    <i class="fa-solid fa-circle-info text-[#D6C9BC] dark:text-[#8C7B6E]"></i>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- =================================================================
+       APPLICATION LOGIC & LIVE SUPABASE CONNECTION
+       ================================================================= -->
+  <script>
+    /**
+     * =================================================================
+     * SUPABASE CONFIGURATION
+     * Connected directly to your live project (NO demo data).
+     * Tables: EVENTS (id, jsonb) | PRODUCTS (ID, PRODUCT_NAME, CATEGORY,
+     * PRICE, STOCK, IMAGE1, EXTRA_ASSETS, INSTA_URL, BADGE)
+     * =================================================================
+     */
+    const SUPABASE_URL = "https://ebwngkxxfrfiibvwlatg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_PdlHBaSZQqMJMB5eJmTE3A_LSDP2Nf_";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    /**
+     * Application State
+     */
+    const state = {
+      events: [],
+      products: [], // Sorted Last ID -> 1st ID
+      activeCategory: "ALL",
+      searchQuery: "",
+      currentEventIdx: 0,
+      eventTimer: null,
+      eventInterval: 4500,
+      activeProduct: null
+    };
+
+    const FALLBACK_IMG = "https://placehold.co/600x600/ECE6DF/8C7B6E?text=crochetnovastudio";
+
+    /**
+     * Helper: Case-insensitive field getter for Supabase rows
+     */
+    function getField(row, ...keys) {
+      if (!row || typeof row !== "object") return undefined;
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null) return row[k];
+      }
+      const lowerMap = {};
+      Object.keys(row).forEach((rk) => (lowerMap[rk.toLowerCase()] = row[rk]));
+      for (const k of keys) {
+        const val = lowerMap[k.toLowerCase()];
+        if (val !== undefined && val !== null) return val;
+      }
+      return undefined;
+    }
+
+    /**
+     * Helper: Normalize product row from Supabase
+     */
+    function normalizeProduct(raw) {
+      return {
+        ID: getField(raw, "ID", "id"),
+        PRODUCT_NAME: getField(raw, "PRODUCT_NAME", "product_name", "name") || "Untitled",
+        CATEGORY: getField(raw, "CATEGORY", "category") || "Uncategorized",
+        PRICE: getField(raw, "PRICE", "price") ?? 0,
+        STOCK: getField(raw, "STOCK", "stock") ?? 0,
+        IMAGE1: getField(raw, "IMAGE1", "image1", "image") || "",
+        EXTRA_ASSETS: getField(raw, "EXTRA_ASSETS", "extra_assets"),
+        INSTA_URL: getField(raw, "INSTA_URL", "insta_url") || "",
+        BADGE: getField(raw, "BADGE", "badge") || ""
+      };
+    }
+
+    /**
+     * Utility: Safe JSONB parser (handles stringified JSON or objects)
+     */
+    function parseJsonb(raw) {
+      if (!raw) return {};
+      if (typeof raw === "object") return raw;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return { description: String(raw) };
+      }
+    }
+
+    /**
+     * Utility: Smooth INR Currency Formatter
+     */
+    function formatPrice(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return String(val || "0");
+      return "₹" + num.toLocaleString("en-IN");
+    }
+
+    /**
+     * Utility: Show Toast Message
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = message;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2500);
+    }
+
+    /**
+     * Resilient shared media loader:
+     * - lazy loading, decode-before-reveal, timeout + bounded retries
+     * - fallback image only after retries; duplicate observation is prevented
+     */
+    const mediaLoadState = new WeakMap();
+    const MAX_MEDIA_RETRIES = 2;
+    const MEDIA_TIMEOUT = 14000;
+
+    function loadImageWithRetry(img, attempt = 0) {
+      const src = img.dataset.src || img.dataset.originalSrc;
+      if (!src || mediaLoadState.get(img) === "loaded") return;
+      mediaLoadState.set(img, "loading");
+      let settled = false;
+      const finish = async (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) {
+          try { if (img.decode) await img.decode(); } catch (_) {}
+          mediaLoadState.set(img, "loaded");
+          img.classList.add("loaded");
+          img.parentElement?.classList.remove("shimmer-bg");
+          img.removeAttribute("data-src");
+          return;
+        }
+        if (attempt < MAX_MEDIA_RETRIES) {
+          mediaLoadState.set(img, "retry");
+          const delay = 450 * (attempt + 1);
+          setTimeout(() => loadImageWithRetry(img, attempt + 1), delay);
+          return;
+        }
+        if (img.src !== FALLBACK_IMG) {
+          img.src = FALLBACK_IMG;
+          img.onload = () => finishFallback();
+          img.onerror = () => finishFallback();
+        } else finishFallback();
+      };
+      const finishFallback = () => {
+        mediaLoadState.set(img, "failed");
+        img.classList.add("loaded");
+        img.parentElement?.classList.remove("shimmer-bg");
+        img.dataset.mediaError = "true";
+      };
+      const timer = setTimeout(() => finish(false), MEDIA_TIMEOUT);
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
+      img.src = src;
+    }
+
+    const imgObserver = ("IntersectionObserver" in window)
+      ? new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target;
+            observer.unobserve(img);
+            loadImageWithRetry(img);
+          });
+        }, { rootMargin: "260px 0px", threshold: 0.01 })
+      : null;
+
+    function observeLazyImages(container = document) {
+      container.querySelectorAll("img[data-src]").forEach((img) => {
+        if (mediaLoadState.has(img)) return;
+        if (imgObserver) imgObserver.observe(img);
+        else loadImageWithRetry(img);
+      });
+    }
+
+    /**
+     * =================================================================
+     * EVENTS CAROUSEL
+     * - If no events available: shows clean "Welcome!" banner only.
+     * - If available: scaffolds id + complex jsonb dynamically.
+     * =================================================================
+     */
+    function safeUrl(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "";
+      try {
+        const u = new URL(raw, window.location.href);
+        return ["http:", "https:", "blob:"].includes(u.protocol) ? u.href : "";
+      } catch (_) { return ""; }
+    }
+
+    function safeCssValue(value, fallback = "") {
+      const v = String(value || "").trim();
+      if (!v || /[;{}<>]/.test(v) || /url\s*\(\s*['"]?\s*javascript:/i.test(v)) return fallback;
+      return v;
+    }
+
+    function renderEvents() {
+      const track = document.getElementById("eventTrack");
+      const dotsWrap = document.getElementById("eventDots");
+      clearInterval(state.eventTimer);
+      state.currentEventIdx = 0;
+
+      if (!state.events || !state.events.length) {
+        track.style.transform = "translateX(0%)";
+        track.innerHTML = `
+          <div class="w-full shrink-0 py-10 sm:py-12 px-6 text-center bg-gradient-to-br from-[#FAF8F5] via-[#F5EFE8] to-[#EFE7DC] dark:from-[#211A16] dark:via-[#171310] dark:to-[#0F0D0C]">
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C2420] dark:text-[#FAF8F5]">Welcome!</h2>
+          </div>`;
+        dotsWrap.innerHTML = "";
+        return;
+      }
+
+      const sortedEvents = [...state.events].sort((a, b) => Number(a.id) - Number(b.id));
+      state.events = sortedEvents;
+      track.style.transform = "translateX(0%)";
+
+      track.innerHTML = sortedEvents.map((ev) => {
+        const data = parseJsonb(ev.jsonb) || {};
+        const filterCat = escapeHtml(data.filter_category || data.category || "");
+        if (typeof data.html === "string" && data.html.trim()) {
+          // Legacy custom HTML module is retained for backward compatibility.
+          return `<div class="w-full shrink-0 cursor-pointer" data-event-cat="${filterCat}">${data.html}</div>`;
+        }
+
+        const title = escapeHtml(data.title || data.headline || data.name || data.heading || "");
+        const subtitle = escapeHtml(data.subtitle || data.desc || data.description || data.text || "");
+        const badge = escapeHtml(data.badge || data.tag || "");
+        const bgGradient = safeCssValue(data.bg_gradient);
+        const bgColor = safeCssValue(data.bg_color);
+        const bgImage = safeUrl(data.background_image || data.bg_image || data.background || data.banner_background || "");
+        const foreground = safeUrl(data.image || data.banner_url || data.img ||
+          (Array.isArray(data.images) ? (typeof data.images[0] === "string" ? data.images[0] : data.images[0]?.url) : ""));
+        const textColor = safeCssValue(data.text_color, "#FAF8F5");
+        const overlay = data.overlay === false ? false : true;
+        const overlayColor = safeCssValue(data.overlay_color, "rgba(15,13,12,.42)");
+        const overlayOpacity = Math.max(0, Math.min(1, Number(data.overlay_opacity ?? 1)));
+        const bgSize = safeCssValue(data.background_size, "cover");
+        const bgPosition = safeCssValue(data.background_position, "center");
+        const bgStyle = bgImage
+          ? `background-image:${overlay ? `linear-gradient(${overlayColor},${overlayColor}),` : ""}url("${bgImage}");background-size:${bgSize};background-position:${bgPosition};`
+          : bgGradient ? `background:${bgGradient};` : bgColor ? `background:${bgColor};` : "background:linear-gradient(135deg,#2C2420 0%,#5C493E 100%);";
+        const button = data.button && typeof data.button === "object" ? data.button : {};
+        const buttonUrl = safeUrl(button.url || data.button_url);
+        const buttonLabel = escapeHtml(button.label || data.button_label || "");
+        const duration = Number(data.duration || data.interval || 4500);
+        if (Number.isFinite(duration) && duration >= 1500 && duration <= 20000) state.eventInterval = duration;
+
+        if (!title && !subtitle && !foreground && !bgImage) {
+          const entries = Object.entries(data)
+            .filter(([k]) => !["filter_category", "category", "bg_color", "bg_gradient", "text_color"].includes(k))
+            .slice(0, 4);
+          return `<div class="w-full shrink-0 p-5 sm:p-6 cursor-pointer" style="${bgStyle};color:${textColor}" data-event-cat="${filterCat}">
+            <div class="space-y-1.5">${entries.map(([k,v]) => `<div class="text-xs"><span class="opacity-70 uppercase tracking-wider mr-1.5">${escapeHtml(k)}:</span><span class="font-semibold">${escapeHtml(typeof v === "object" ? JSON.stringify(v) : v)}</span></div>`).join("")}</div>
+          </div>`;
+        }
+
+        return `<div class="w-full shrink-0 relative overflow-hidden cursor-pointer select-none" style="${bgStyle};color:${textColor}" data-event-cat="${filterCat}">
+          <div class="relative z-10 flex items-center justify-between min-h-[124px] sm:min-h-[150px] p-5 sm:p-6 gap-4" style="background:${bgImage && overlay ? `rgba(15,13,12,${overlayOpacity * .08})` : "transparent"}">
+            <div class="relative z-10 space-y-1.5 max-w-[72%]">
+              ${badge ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-sm text-[10px] font-semibold uppercase tracking-widest">${badge}</span>` : ""}
+              ${title ? `<h3 class="font-serif text-lg sm:text-2xl font-semibold leading-tight">${title}</h3>` : ""}
+              ${subtitle ? `<p class="text-[11px] sm:text-xs opacity-90 line-clamp-2">${subtitle}</p>` : ""}
+              ${buttonLabel && buttonUrl ? `<a href="${buttonUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex mt-2 px-3.5 py-2 rounded-full bg-white/90 text-[#2C2420] text-[11px] font-semibold shadow-lg" onclick="event.stopPropagation()">${buttonLabel}</a>` : ""}
+            </div>
+            ${foreground && !bgImage ? `<img data-src="${foreground}" alt="${title || "Event"}" loading="lazy" class="lazy-img w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-xl shadow-md shrink-0" />` : ""}
+          </div>
+        </div>`;
+      }).join("");
+
+      dotsWrap.innerHTML = sortedEvents.length > 1 ? sortedEvents.map((_, idx) => `
+        <button class="event-dot h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? "w-5 bg-[#2C2420] dark:bg-[#F4EFEA]" : "w-1.5 bg-[#D6C9BC]"}"
+          data-dot-idx="${idx}" aria-label="Go to event ${idx + 1}"></button>`).join("") : "";
+
+      observeLazyImages(track);
+      track.querySelectorAll("[data-event-cat]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          if (event.target.closest("a")) return;
+          const cat = el.dataset.eventCat;
+          if (cat) { state.activeCategory = cat; renderCategories(); renderProducts(); }
+        });
+      });
+      dotsWrap.querySelectorAll(".event-dot").forEach((dot) => {
+        dot.addEventListener("click", () => { goToEvent(Number(dot.dataset.dotIdx)); restartEventTimer(); });
+      });
+
+      // Pause autoplay while the user interacts or the page is hidden.
+      track.onmouseenter = () => clearInterval(state.eventTimer);
+      track.onmouseleave = restartEventTimer;
+      track.ontouchstart = () => clearInterval(state.eventTimer);
+      track.ontouchend = restartEventTimer;
+      restartEventTimer();
+    }
+
+    function goToEvent(idx) {
+      const total = state.events.length;
+      if (!total) return;
+      state.currentEventIdx = (idx + total) % total;
+      document.getElementById("eventTrack").style.transform = `translateX(-${state.currentEventIdx * 100}%)`;
+      document.querySelectorAll(".event-dot").forEach((dot, i) => {
+        dot.classList.toggle("w-5", i === state.currentEventIdx);
+        dot.classList.toggle("w-1.5", i !== state.currentEventIdx);
+        dot.classList.toggle("bg-[#2C2420]", i === state.currentEventIdx);
+        dot.classList.toggle("bg-[#D6C9BC]", i !== state.currentEventIdx);
+      });
+    }
+
+    function restartEventTimer() {
+      clearInterval(state.eventTimer);
+      const interval = Number(state.eventInterval || 4500);
+      if (state.events.length > 1 && !document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        state.eventTimer = setInterval(() => goToEvent(state.currentEventIdx + 1), interval);
+      }
+    }
+    document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(state.eventTimer) : restartEventTimer());
+
+    /**
+     * =================================================================
+     * CATEGORY BUTTONS (Fixed 'All' + Unique Live DB Categories)
+     * =================================================================
+     */
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const uniqueCats = [...new Set(state.products.map((p) => p.CATEGORY).filter(Boolean))];
+      const categories = ["ALL", ...uniqueCats];
+
+      bar.innerHTML = categories
+        .map((cat) => {
+          const isActive = state.activeCategory === cat;
+          const label = cat === "ALL" ? "All" : cat;
+          return `
+            <button
+              data-cat="${cat}"
+              class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 ${
+                isActive
+                  ? "bg-[#2C2420] text-[#FAF8F5] shadow-sm"
+                  : "bg-[#F1ECE5] text-[#6B5B50] hover:bg-[#E7E0D6]"
+              }"
+            >
+              ${label}
+            </button>
+          `;
+        })
+        .join("");
+
+      bar.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    /**
+     * =================================================================
+     * PRODUCTS 3x3 GRID (Last ID -> 1st ID, Image + Price + Name + Reel Icon)
+     * =================================================================
+     */
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.products.filter((p) => {
+        const badgeVal = String(p.BADGE || "").trim().toUpperCase();
+        if (badgeVal === "N") return false;
+
+        const matchesCat = state.activeCategory === "ALL" || p.CATEGORY === state.activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          String(p.PRODUCT_NAME || "").toLowerCase().includes(q) ||
+          String(p.CATEGORY || "").toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function createProductCardHTML(p) {
+      const hasInsta = Boolean(p.INSTA_URL && p.INSTA_URL.trim());
+      return `
+        <article
+          data-product-id="${p.ID}"
+          class="touch-card group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#EAE3DA] shadow-[0_1px_4px_rgba(44,36,32,0.03)] flex flex-col"
+        >
+          <div class="relative aspect-square w-full overflow-hidden shimmer-bg">
+            <img
+              data-src="${p.IMAGE1 || FALLBACK_IMG}"
+              alt="${p.PRODUCT_NAME}"
+              class="lazy-img w-full h-full object-cover"
+              loading="lazy"
+            />
+            ${
+              hasInsta
+                ? `<a
+                    href="${p.INSTA_URL}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-insta-stop="true"
+                    class="insta-badge absolute bottom-2 right-2 w-7 h-7 rounded-full text-white flex items-center justify-center text-[12px] active:scale-90 transition-transform"
+                    title="Watch Instagram Reel"
+                  >
+                    <i class="fa-brands fa-instagram"></i>
+                  </a>`
+                : ""
+            }
+          </div>
+
+          <div class="p-2 sm:p-2.5 flex flex-col gap-0.5">
+            <h3 class="text-[11px] sm:text-xs font-medium text-[#2C2420] truncate leading-snug">
+              ${p.PRODUCT_NAME}
+            </h3>
+            <p class="font-serif text-xs sm:text-sm font-semibold text-[#A67C65]">
+              ${formatPrice(p.PRICE)}
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      const countEl = document.getElementById("productCount");
+      const heading = document.getElementById("gridHeading");
+
+      const list = getFilteredProducts();
+      heading.textContent = state.activeCategory === "ALL" ? "Latest Creations" : state.activeCategory;
+      countEl.textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+
+      if (!list.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = list.map(createProductCardHTML).join("");
+      observeLazyImages(grid);
+
+      grid.querySelectorAll("[data-product-id]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-insta-stop]")) {
+            e.stopPropagation();
+            return;
+          }
+          const id = card.dataset.productId;
+          const product = state.products.find((item) => String(item.ID) === String(id));
+          if (product) openProductModal(product);
+        });
+      });
+    }
+
+    /**
+     * =================================================================
+     * FULL-PAGE PRODUCT VIEWER (Multi-image JSONB + Videos + HTML Modules)
+     * =================================================================
+     */
+    function openProductModal(product) {
+      state.activeProduct = product;
+      const modal = document.getElementById("productModal");
+      const scrollBody = document.getElementById("modalScrollBody");
+      const assets = parseJsonb(product.EXTRA_ASSETS);
+
+      document.getElementById("modalCategoryLabel").textContent = product.CATEGORY || "Product";
+      document.getElementById("modalTitle").textContent = product.PRODUCT_NAME || "";
+      document.getElementById("modalPrice").textContent = formatPrice(product.PRICE);
+
+      const badgeEl = document.getElementById("modalBadge");
+      if (product.BADGE) {
+        badgeEl.textContent = product.BADGE;
+        badgeEl.classList.remove("hidden");
+      } else {
+        badgeEl.classList.add("hidden");
+      }
+
+      const instaLink = document.getElementById("modalInstaLink");
+      if (product.INSTA_URL) {
+        instaLink.href = product.INSTA_URL;
+        instaLink.classList.remove("hidden");
+      } else {
+        instaLink.classList.add("hidden");
+      }
+
+      // Scrape Multiple Images (IMAGE1 main + EXTRA_ASSETS.images[])
+      const allImages = [];
+      if (product.IMAGE1) allImages.push(product.IMAGE1);
+      if (Array.isArray(assets.images)) {
+        assets.images.forEach((imgObj) => {
+          const url = typeof imgObj === "string" ? imgObj : imgObj?.url;
+          if (url && !allImages.includes(url)) allImages.push(url);
+        });
+      }
+      if (!allImages.length) allImages.push(FALLBACK_IMG);
+
+      const gallery = document.getElementById("modalMediaGallery");
+      const galleryDots = document.getElementById("modalGalleryDots");
+      gallery.innerHTML = allImages
+        .map(
+          (url, i) => `
+          <div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] max-h-[60vh] shimmer-bg flex items-center justify-center bg-[#F1ECE5]">
+            <img data-src="${url}" alt="${product.PRODUCT_NAME} ${i + 1}" class="lazy-img w-full h-full object-contain" />
+          </div>
+        `
+        )
+        .join("");
+
+      if (allImages.length > 1) {
+        galleryDots.classList.remove("hidden");
+        galleryDots.innerHTML = allImages
+          .map(
+            (_, i) => `<span class="gal-dot w-1.5 h-1.5 rounded-full ${i === 0 ? "bg-white w-4" : "bg-white/50"} transition-all"></span>`
+          )
+          .join("");
+        gallery.onscroll = () => {
+          const idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
+          galleryDots.querySelectorAll(".gal-dot").forEach((d, i) => {
+            d.className = `gal-dot h-1.5 rounded-full transition-all ${i === idx ? "bg-white w-4" : "bg-white/50 w-1.5"}`;
+          });
+        };
+      } else {
+        galleryDots.classList.add("hidden");
+      }
+      observeLazyImages(gallery);
+
+      // Description
+      const descWrap = document.getElementById("modalDescriptionWrap");
+      if (assets.description) {
+        document.getElementById("modalDescription").textContent = assets.description;
+        descWrap.classList.remove("hidden");
+      } else {
+        descWrap.classList.add("hidden");
+      }
+
+      // Details list
+      const detailsWrap = document.getElementById("modalDetailsWrap");
+      const detailsList = document.getElementById("modalDetailsList");
+      if (Array.isArray(assets.details) && assets.details.length) {
+        detailsList.innerHTML = assets.details
+          .map(
+            (d) => `
+            <li class="flex items-start gap-2 text-xs text-[#4A3F38] bg-white border border-[#E7E0D6] px-3 py-2 rounded-xl">
+              <i class="fa-solid fa-check text-[#A67C65] mt-0.5 shrink-0"></i>
+              <span>${typeof d === "object" ? JSON.stringify(d) : d}</span>
+            </li>
+          `
+          )
+          .join("");
+        detailsWrap.classList.remove("hidden");
+      } else {
+        detailsWrap.classList.add("hidden");
+      }
+
+      // Videos (video1, video2, video3... or videos[])
+      const videoUrls = [];
+      Object.keys(assets).forEach((key) => {
+        if (/^video\d*$/i.test(key) && typeof assets[key] === "string" && assets[key].trim()) {
+          videoUrls.push(assets[key]);
+        }
+      });
+      if (Array.isArray(assets.videos)) {
+        assets.videos.forEach((v) => {
+          const url = typeof v === "string" ? v : v?.url;
+          if (url) videoUrls.push(url);
+        });
+      }
+
+      const videosWrap = document.getElementById("modalVideosWrap");
+      const videosList = document.getElementById("modalVideosList");
+      if (videoUrls.length) {
+        videosList.innerHTML = videoUrls
+          .map(
+            (url, idx) => `
+            <div class="relative rounded-2xl overflow-hidden bg-black shadow-sm">
+              <video
+                id="prodVideo-${idx}"
+                src="${url}"
+                playsinline
+                preload="metadata"
+                class="w-full max-h-[320px] object-cover"
+              ></video>
+              <button
+                data-toggle-video="prodVideo-${idx}"
+                class="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/35 transition-colors"
+                aria-label="Play or Pause Video"
+              >
+                <span class="w-12 h-12 rounded-full bg-white/90 text-[#2C2420] flex items-center justify-center shadow-lg">
+                  <i class="fa-solid fa-play ml-0.5"></i>
+                </span>
+              </button>
+            </div>
+          `
+          )
+          .join("");
+
+        videosList.querySelectorAll("[data-toggle-video]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const vid = document.getElementById(btn.dataset.toggleVideo);
+            const icon = btn.querySelector("i");
+            if (vid.paused) {
+              vid.play();
+              icon.className = "fa-solid fa-pause";
+              btn.classList.add("opacity-0", "hover:opacity-100");
+            } else {
+              vid.pause();
+              icon.className = "fa-solid fa-play ml-0.5";
+              btn.classList.remove("opacity-0");
+            }
+          });
+        });
+
+        videosWrap.classList.remove("hidden");
+      } else {
+        videosList.innerHTML = "";
+        videosWrap.classList.add("hidden");
+      }
+
+      // Advanced HTML Module Loader
+      const htmlBlocks = [];
+      if (typeof assets.html === "string" && assets.html.trim()) htmlBlocks.push(assets.html);
+      if (Array.isArray(assets.modules)) {
+        assets.modules.forEach((m) => {
+          if (typeof m === "string") htmlBlocks.push(m);
+          else if (m && m.html) htmlBlocks.push(m.html);
+        });
+      }
+
+      const htmlWrap = document.getElementById("modalHtmlModulesWrap");
+      const htmlList = document.getElementById("modalHtmlModulesList");
+      if (htmlBlocks.length) {
+        htmlList.innerHTML = htmlBlocks.map((block) => `<div class="rounded-2xl overflow-hidden">${block}</div>`).join("");
+        htmlWrap.classList.remove("hidden");
+      } else {
+        htmlList.innerHTML = "";
+        htmlWrap.classList.add("hidden");
+      }
+
+      // Similar Category Products
+      const similar = state.products
+        .filter((p) => p.CATEGORY === product.CATEGORY && String(p.ID) !== String(product.ID))
+        .slice(0, 3);
+      const simWrap = document.getElementById("similarProductsWrap");
+      const simGrid = document.getElementById("similarProductsGrid");
+      if (similar.length) {
+        simGrid.innerHTML = similar.map(createProductCardHTML).join("");
+        observeLazyImages(simGrid);
+        simGrid.querySelectorAll("[data-product-id]").forEach((card) => {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("[data-insta-stop]")) {
+              e.stopPropagation();
+              return;
+            }
+            const nextProd = state.products.find((item) => String(item.ID) === String(card.dataset.productId));
+            if (nextProd) openProductModal(nextProd);
+          });
+        });
+        simWrap.classList.remove("hidden");
+      } else {
+        simWrap.classList.add("hidden");
+      }
+
+      scrollBody.scrollTop = 0;
+      modal.classList.remove("modal-hidden");
+      modal.classList.add("modal-visible");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById("productModal");
+      modal.querySelectorAll("video").forEach((v) => v.pause());
+      modal.classList.remove("modal-visible");
+      modal.classList.add("modal-hidden");
+      document.body.style.overflow = "";
+    }
+
+    /**
+     * Direct Native Share to Any App (Image file + Summary, NO clipboard copy)
+     */
+    async function shareActiveProduct() {
+      const p = state.activeProduct;
+      if (!p) return;
+
+      const icon = document.getElementById("shareBtnIcon");
+      icon.className = "fa-solid fa-spinner fa-spin text-sm";
+
+      const assets = parseJsonb(p.EXTRA_ASSETS);
+      const summary = [
+        `${p.PRODUCT_NAME} — ${formatPrice(p.PRICE)}`,
+        assets.description ? `\n${assets.description}` : "",
+        p.INSTA_URL ? `\nReel: ${p.INSTA_URL}` : ""
+      ]
+        .join("")
+        .trim();
+
+      if (!navigator.share) {
+        icon.className = "fa-solid fa-share-nodes text-sm";
+        showToast("Direct sharing requires a supported mobile browser.");
+        return;
+      }
+
+      try {
+        const shareData = {
+          title: p.PRODUCT_NAME,
+          text: summary,
+          url: window.location.href
+        };
+
+        // Attempt to attach the actual IMAGE1 file so receiving apps display it directly
+        if (p.IMAGE1 && navigator.canShare) {
+          try {
+            const resp = await fetch(p.IMAGE1);
+            if (resp.ok) {
+              const blob = await resp.blob();
+              const ext = blob.type.includes("png") ? "png" : "jpg";
+              const file = new File([blob], `${p.PRODUCT_NAME.replace(/\s+/g, "_")}.${ext}`, { type: blob.type || "image/jpeg" });
+              if (navigator.canShare({ files: [file] })) {
+                shareData.files = [file];
+              }
+            }
+          } catch {
+            // If CORS blocks image fetch, proceed sharing text summary + link natively
+          }
+        }
+
+        await navigator.share(shareData);
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          showToast("Could not open share sheet.");
+        }
+      } finally {
+        icon.className = "fa-solid fa-share-nodes text-sm";
+      }
+    }
+
+    /**
+     * =================================================================
+     * LIVE SUPABASE DATA FETCH
+     * =================================================================
+     */
+    async function loadLiveData() {
+      // 1. Fetch EVENTS table (shows "Welcome!" if empty)
+      try {
+        const { data: evData, error: evErr } = await db.from("EVENTS").select("*");
+        if (!evErr && Array.isArray(evData)) {
+          state.events = evData.map((row) => ({
+            id: getField(row, "id", "ID"),
+            jsonb: getField(row, "jsonb", "JSONB")
+          }));
+        } else {
+          state.events = [];
+        }
+      } catch {
+        state.events = [];
+      }
+      renderEvents();
+
+      // 2. Fetch PRODUCTS table (sorted Last ID -> 1st ID)
+      try {
+        const { data: prodData, error: prodErr } = await db.from("PRODUCTS").select("*");
+        if (prodErr) throw prodErr;
+
+        state.products = (prodData || [])
+          .map(normalizeProduct)
+          .sort((a, b) => Number(b.ID) - Number(a.ID));
+
+        renderCategories();
+        renderProducts();
+      } catch (err) {
+        console.error("Supabase PRODUCTS error:", err);
+        document.getElementById("productGrid").innerHTML = "";
+        document.getElementById("productCount").textContent = "0 items";
+        document.getElementById("emptyTitle").textContent = "Could not load products";
+        document.getElementById("emptySubtitle").textContent = "Please check your Supabase table name & RLS policies.";
+        document.getElementById("emptyState").classList.remove("hidden");
+      }
+    }
+
+    /**
+     * Utility: Safe HTML escaping for dynamic JSONB values
+     */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Utility: Universal Complex JSONB Renderer
+     * Renders nested objects, arrays, strings, numbers, and booleans cleanly.
+     */
+    function renderComplexJsonValue(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+        return `<span class="text-[#2C2420] dark:text-[#F4EFEA]">${escapeHtml(val)}</span>`;
+      }
+      if (Array.isArray(val)) {
+        return `<div class="flex flex-wrap gap-1.5 mt-1">${val
+          .map((item) =>
+            typeof item === "object"
+              ? `<div class="w-full p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0F0D0C] border border-[#E7E0D6] dark:border-[#2A2420]">${renderComplexJsonValue(item)}</div>`
+              : `<span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[#F1ECE5] dark:bg-[#241F1B] text-[#4A3F38] dark:text-[#E7E0D6]">${escapeHtml(item)}</span>`
+          )
+          .join("")}</div>`;
+      }
+      if (typeof val === "object") {
+        return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(val)
+          .map(
+            ([k, v]) => `
+            <div class="bg-[#FAF8F5] dark:bg-[#0F0D0C]/60 border border-[#E7E0D6] dark:border-[#2A2420] rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#9B8C80] mb-0.5">${escapeHtml(k.replace(/_/g, " "))}</div>
+              <div class="text-xs break-words">${renderComplexJsonValue(v)}</div>
+            </div>`
+          )
+          .join("")}</div>`;
+      }
+      return escapeHtml(String(val));
+    }
+
+    /**
+     * Theme Switcher (Dark / Light with localStorage persistence)
+     */
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const icon = document.getElementById("themeIcon");
+      if (mode === "dark") {
+        html.classList.add("dark");
+        if (icon) icon.className = "fa-solid fa-sun text-sm text-[#E5B88A]";
+      } else {
+        html.classList.remove("dark");
+        if (icon) icon.className = "fa-solid fa-moon text-sm text-[#2C2420]";
+      }
+      try { localStorage.setItem("cns_theme", mode); } catch (_) {}
+    }
+
+    function initTheme() {
+      let saved = null; try { saved = localStorage.getItem("cns_theme"); } catch (_) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(saved || (prefersDark ? "dark" : "light"));
+    }
+
+    function initApp() {
+      initTheme();
+      loadLiveData();
+
+      // Search Bar Logic
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", () => {
+        state.searchQuery = searchInput.value;
+        clearBtn.classList.toggle("hidden", !state.searchQuery);
+        renderProducts();
+      });
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.searchQuery = "";
+        clearBtn.classList.add("hidden");
+        renderProducts();
+        searchInput.focus();
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeProductModal);
+      document.getElementById("shareProductBtn").addEventListener("click", shareActiveProduct);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        applyTheme(isDark ? "light" : "dark");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
